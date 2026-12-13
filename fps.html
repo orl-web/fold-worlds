@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FOLD ARENA — Galleria Vittorio Emanuele II, FPS PvP</title>
+<title>FOLD ARENA — FPS PvP (Galleria di Milano, Pantheon)</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#05030d;color:#dff;font-family:Consolas,Menlo,monospace;overflow:hidden;user-select:none}
@@ -25,7 +25,7 @@ a{color:#7ff}.b2{font:inherit;font-size:13px;padding:6px 10px;background:#102;co
 <div id="hud"><div id="dmg"></div><div id="xh"></div><div id="sc"></div><div id="gv"></div><div id="msg"></div><div id="hp"><i></i></div></div>
 <div id="menu">
  <h1>FOLD ARENA</h1>
- <p>FPS PvP in una stanza a sei facce. Sei dentro la Galleria Vittorio Emanuele II di Milano (modellata a mano sulle sue proporzioni: braccio lungo, volta di vetro, mosaici, vetrine ad arco). <b>Spazio</b> salta sul piano davanti a te, <b>Q</b> sul piano a sinistra, <b>E</b> a destra, <b>C</b> dietro: la gravità si gira e atterri su qualunque piano vicino, anche d'angolo (non solo l'opposto). Pavimento, parete, soffitto. Elimina 4 avversari, primo a 15 kill.</p>
+ <p>FPS PvP in una stanza a sei facce. Due mappe reali di dimensioni diverse, disegnate a mano sulle proporzioni: la <b>Galleria Vittorio Emanuele II</b> di Milano (120 × 20 × 29 m, volta di vetro) e il <b>Pantheon</b> di Roma (43 × 43 × 43 m, oculo e cassettoni). <a href="fps.html?map=galleria">Galleria</a> · <a href="fps.html?map=pantheon">Pantheon</a>. <b>Spazio</b> salta sul piano davanti a te, <b>Q</b> sul piano a sinistra, <b>E</b> a destra, <b>C</b> dietro: la gravità si gira e atterri su qualunque piano vicino, anche d'angolo (non solo l'opposto). Pavimento, parete, soffitto. Elimina 4 avversari, primo a 15 kill.</p>
  <p style="font-size:13px">PvP: i due giocatori devono essere sulla stessa rete (o stessa macchina).<br>WASD muovi · mouse mira · click spara · Spazio/Q/E/C salta al piano vicino (davanti/sinistra/destra/dietro) · Shift+Spazio salto normale · Esc libera il mouse<br>Gli avversari sono bot (PvP online richiede un server: non incluso).<br><a href="race.html">→ corse buggy/kart</a> · <a href="city.html">→ Milano reale</a></p>
  <button id="go">GIOCA (contro bot)</button>
  <div style="max-width:640px;margin:8px"><b>PvP 1 contro 1 (diretto, senza server)</b><br>
@@ -34,15 +34,17 @@ a{color:#7ff}.b2{font:inherit;font-size:13px;padding:6px 10px;background:#102;co
 </div>
 <script src="three.min.js"></script>
 <script>
-const H=new THREE.Vector3(60,14.65,10);     // Galleria Vittorio Emanuele II: braccio lungo 120 m, alto 29,3 m, largo 20 m (reale: 14,5 m)           // semi-dimensioni arena
+const MAP=new URLSearchParams(location.search).get('map')==='pantheon'?'pantheon':'galleria';
+const H=MAP==='pantheon'?new THREE.Vector3(21.65,21.65,21.65):new THREE.Vector3(60,14.65,10);     // Galleria Vittorio Emanuele II: braccio lungo 120 m, alto 29,3 m, largo 20 m (reale: 14,5 m)           // semi-dimensioni arena
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07041a);scene.fog=new THREE.Fog(0x07041a,40,140);
 const cam=new THREE.PerspectiveCamera(85,1,.05,400);scene.add(cam);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 
-// ---------- Galleria Vittorio Emanuele II (Milano): texture disegnate al volo ----------
 function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
+function buildGalleria(){
+// ---------- Galleria Vittorio Emanuele II (Milano): texture disegnate al volo ----------
 const STONE='#e9dfc8',SHADE='#cdbf9e',GOLD='#c8a24a',WOOD='#3b2418',GLASS='#6f9ec4',WARM='#ffd68a';
 function arch(g,x,y,w,h,fill){g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();g.fillStyle=fill;g.fill()}
 const SIGNS=['LIBRERIA','CAFFÈ','OREFICE','SARTORIA','PASTICCERIA','OTTICA','PROFUMERIA','GALLERIA'];
@@ -80,6 +82,28 @@ scene.fog=new THREE.Fog(0xf2e6cf,50,190);scene.background=new THREE.Color(0xf2e6
 // lampioni dorati lungo le pareti lunghe e al soffitto (decorativi)
 {const gm=new THREE.MeshBasicMaterial({color:0xffe08a}),dm=new THREE.MeshBasicMaterial({color:0x4a3a22});
  for(let i=0;i<24;i++){const sg=i%2?-1:1,xx=-H.x+6+Math.floor(i/2)*9.5;const m=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),gm);m.position.set(xx,-H.y+5.5,sg*(H.z-.6));scene.add(m);const p=new THREE.Mesh(new THREE.BoxGeometry(.18,5.5,.18),dm);p.position.set(xx,-H.y+2.75,sg*(H.z-.6));scene.add(p)}}
+}
+function buildPantheon(){
+ const MARB='#d8cfc0',RED='#8c3b34',GREY='#8d8f93',GOLDY='#d9b45a';
+ const wall=tex(1024,1024,(g,w,h)=>{g.fillStyle=MARB;g.fillRect(0,0,w,h);g.fillStyle='#bfb4a1';g.fillRect(0,0,w,70);g.fillRect(0,h-90,w,90);g.fillStyle=GOLDY;g.fillRect(0,66,w,8);
+  const n=4,sw=w/n;for(let i=0;i<n;i++){const x=i*sw;g.fillStyle='#4a2f25';g.beginPath();g.moveTo(x+60,h-90);g.lineTo(x+60,330);g.arc(x+sw/2,330,sw/2-60,Math.PI,0);g.lineTo(x+sw-60,h-90);g.closePath();g.fill();
+   g.fillStyle='#e8dcc2';g.beginPath();g.moveTo(x+84,h-90);g.lineTo(x+84,336);g.arc(x+sw/2,336,sw/2-84,Math.PI,0);g.lineTo(x+sw-84,h-90);g.closePath();g.fill();
+   g.fillStyle='#b0a38c';g.fillRect(x+sw/2-30,420,60,h-510);g.fillStyle=GOLDY;g.fillRect(x+sw/2-10,500,20,40);
+   for(const cx of [x+30,x+sw-30]){g.fillStyle='#9a8f7c';g.fillRect(cx-16,200,32,h-290);g.fillStyle=GOLDY;g.fillRect(cx-22,190,44,16)}}
+  g.fillStyle=GREY;for(let i=0;i<8;i++)g.fillRect(i*128+4,100,120,50)},1,1);
+ const floor=tex(512,512,(g,w,h)=>{const n=6,c=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=(x+y)%2?GREY:'#e6d9b5';g.fillRect(x*c,y*c,c,c);g.fillStyle=(x+y)%2?RED:GREY;g.beginPath();g.arc(x*c+c/2,y*c+c/2,c*.38,0,7);g.fill()}
+  g.strokeStyle='#4a3a30';g.lineWidth=5;g.strokeRect(2,2,w-4,h-4)},5,5);
+ const ceil=tex(1024,1024,(g,w,h)=>{g.fillStyle='#cfc4b0';g.fillRect(0,0,w,h);g.strokeStyle='#8f836f';g.lineWidth=3;const n=16;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*w/n,0);g.lineTo(i*w/n,h);g.stroke();g.beginPath();g.moveTo(0,i*h/n);g.lineTo(w,i*h/n);g.stroke()}
+  for(let r=120;r<520;r+=60){g.beginPath();g.arc(w/2,h/2,r,0,7);g.strokeStyle='#a99b84';g.lineWidth=4;g.stroke()}
+  const gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,110);gr.addColorStop(0,'#ffffff');gr.addColorStop(.8,'#dff1ff');gr.addColorStop(1,'#a8d2f0');g.fillStyle=gr;g.beginPath();g.arc(w/2,h/2,110,0,7);g.fill();g.strokeStyle=GOLDY;g.lineWidth=10;g.stroke()},1,1);
+ const mk=t=>new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide});
+ const mats=[mk(wall),mk(wall),mk(ceil),mk(floor),mk(wall),mk(wall)];
+ scene.add(new THREE.Mesh(new THREE.BoxGeometry(H.x*2,H.y*2,H.z*2),mats));
+ scene.fog=new THREE.Fog(0xe3dccb,40,150);scene.background=new THREE.Color(0xe3dccb);
+ // raggio di luce dall'oculo (decorativo)
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(4.2,6,H.y*2,20,1,true),new THREE.MeshBasicMaterial({color:0xfff2c2,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));beam.position.set(0,0,0);scene.add(beam);
+}
+if(MAP==='pantheon')buildPantheon();else buildGalleria();
 // ---------- corpo generico (giocatore e bot) ----------
 const Y=new THREE.Vector3(0,1,0);
 const tv=new THREE.Vector3(),tv2=new THREE.Vector3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
