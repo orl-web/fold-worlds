@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FOLD ARENA — FPS PvP, salta al piano vicino</title>
+<title>FOLD ARENA — Galleria Vittorio Emanuele II, FPS PvP</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#05030d;color:#dff;font-family:Consolas,Menlo,monospace;overflow:hidden;user-select:none}
@@ -25,7 +25,7 @@ a{color:#7ff}.b2{font:inherit;font-size:13px;padding:6px 10px;background:#102;co
 <div id="hud"><div id="dmg"></div><div id="xh"></div><div id="sc"></div><div id="gv"></div><div id="msg"></div><div id="hp"><i></i></div></div>
 <div id="menu">
  <h1>FOLD ARENA</h1>
- <p>FPS PvP in una stanza a sei facce. Sei dentro un centro commerciale. <b>Spazio</b> salta sul piano davanti a te, <b>Q</b> sul piano a sinistra, <b>E</b> a destra, <b>C</b> dietro: la gravità si gira e atterri su qualunque piano vicino, anche d'angolo (non solo l'opposto). Pavimento, parete, soffitto. Elimina 4 avversari, primo a 15 kill.</p>
+ <p>FPS PvP in una stanza a sei facce. Sei dentro la Galleria Vittorio Emanuele II di Milano (modellata a mano sulle sue proporzioni: braccio lungo, volta di vetro, mosaici, vetrine ad arco). <b>Spazio</b> salta sul piano davanti a te, <b>Q</b> sul piano a sinistra, <b>E</b> a destra, <b>C</b> dietro: la gravità si gira e atterri su qualunque piano vicino, anche d'angolo (non solo l'opposto). Pavimento, parete, soffitto. Elimina 4 avversari, primo a 15 kill.</p>
  <p style="font-size:13px">PvP: i due giocatori devono essere sulla stessa rete (o stessa macchina).<br>WASD muovi · mouse mira · click spara · Spazio/Q/E/C salta al piano vicino (davanti/sinistra/destra/dietro) · Shift+Spazio salto normale · Esc libera il mouse<br>Gli avversari sono bot (PvP online richiede un server: non incluso).<br><a href="race.html">→ corse buggy/kart</a> · <a href="city.html">→ Milano reale</a></p>
  <button id="go">GIOCA (contro bot)</button>
  <div style="max-width:640px;margin:8px"><b>PvP 1 contro 1 (diretto, senza server)</b><br>
@@ -34,35 +34,52 @@ a{color:#7ff}.b2{font:inherit;font-size:13px;padding:6px 10px;background:#102;co
 </div>
 <script src="three.min.js"></script>
 <script>
-const H=new THREE.Vector3(42,13,24);           // semi-dimensioni arena
+const H=new THREE.Vector3(60,14.65,10);     // Galleria Vittorio Emanuele II: braccio lungo 120 m, alto 29,3 m, largo 20 m (reale: 14,5 m)           // semi-dimensioni arena
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07041a);scene.fog=new THREE.Fog(0x07041a,40,140);
 const cam=new THREE.PerspectiveCamera(85,1,.05,400);scene.add(cam);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 
-// ---------- centro commerciale: texture disegnate al volo ----------
+// ---------- Galleria Vittorio Emanuele II (Milano): texture disegnate al volo ----------
 function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
-const SHOPS=[['MODA','#d63a6b'],['CAFFÈ','#8a5a2b'],['TECH','#2a7fd6'],['SPORT','#e07b1f'],['LIBRI','#6b3fa0'],['GIOCHI','#27a86b'],['SCARPE','#c0392b'],['OTTICA','#16a0b8']];
-const wallTex=tex(1024,256,(g,w,h)=>{g.fillStyle='#d9d2c4';g.fillRect(0,0,w,h);const n=4,sw=w/n;
- for(let i=0;i<n;i++){const [name,col]=SHOPS[Math.floor(Math.random()*SHOPS.length)],x=i*sw;
-  g.fillStyle='#fff7e6';g.fillRect(x+6,6,sw-12,h-12);g.fillStyle=col;g.fillRect(x+6,6,sw-12,52);
-  g.fillStyle='#fff';g.font='bold 34px Arial';g.textAlign='center';g.fillText(name,x+sw/2,44);
-  const grd=g.createLinearGradient(0,60,0,h);grd.addColorStop(0,'#bfe9ff');grd.addColorStop(1,'#fff2c9');g.fillStyle=grd;g.fillRect(x+18,66,sw-36,h-78);
-  g.fillStyle='#2b2b3a';g.fillRect(x+sw/2-22,100,44,h-112);
-  for(let k=0;k<5;k++){g.fillStyle=col;g.globalAlpha=.55;g.fillRect(x+26+k*((sw-60)/5),130+Math.random()*30,26,46);g.globalAlpha=1}}},1,1);
-const floorTex=tex(256,256,(g,w,h)=>{g.fillStyle='#efe6d2';g.fillRect(0,0,w,h);g.fillStyle='#d6c9ad';g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.strokeStyle='#b8aa8a';g.lineWidth=3;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()},14,8);
-const ceilTex=tex(256,256,(g,w,h)=>{g.fillStyle='#e9eef2';g.fillRect(0,0,w,h);g.fillStyle='#fffbe0';g.fillRect(24,24,w-48,60);g.fillStyle='#bfe6ff';g.fillRect(24,120,w-48,110);g.strokeStyle='#8fa0ad';g.lineWidth=4;g.strokeRect(24,24,w-48,60);for(let i=1;i<6;i++){g.beginPath();g.moveTo(24+i*(w-48)/6,120);g.lineTo(24+i*(w-48)/6,230);g.stroke()}},10,5);
-const wallX=wallTex.clone();wallX.needsUpdate=true;wallX.repeat.set(5,1);const wallZ=wallTex.clone();wallZ.needsUpdate=true;wallZ.repeat.set(9,1);
+const STONE='#e9dfc8',SHADE='#cdbf9e',GOLD='#c8a24a',WOOD='#3b2418',GLASS='#6f9ec4',WARM='#ffd68a';
+function arch(g,x,y,w,h,fill){g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();g.fillStyle=fill;g.fill()}
+const SIGNS=['LIBRERIA','CAFFÈ','OREFICE','SARTORIA','PASTICCERIA','OTTICA','PROFUMERIA','GALLERIA'];
+function bayTex(i){return tex(512,1536,(g,w,h)=>{g.fillStyle=STONE;g.fillRect(0,0,w,h);
+ // cornice alta
+ g.fillStyle=SHADE;g.fillRect(0,0,w,110);g.fillStyle=GOLD;g.fillRect(0,100,w,10);g.fillRect(0,0,w,6);
+ // pilastri
+ g.fillStyle=SHADE;g.fillRect(0,110,34,h-110);g.fillRect(w-34,110,34,h-110);g.fillStyle=GOLD;g.fillRect(34,110,4,h-110);g.fillRect(w-38,110,4,h-110);
+ // finestra ad arco del piano alto
+ arch(g,70,170,w-140,360,GOLD);arch(g,82,182,w-164,348,GLASS);g.strokeStyle='#2c3e50';g.lineWidth=3;for(let k=1;k<4;k++){g.beginPath();g.moveTo(82+k*(w-164)/4,300);g.lineTo(82+k*(w-164)/4,530);g.stroke()}g.beginPath();g.moveTo(82,420);g.lineTo(w-82,420);g.stroke();
+ // lunetta affrescata
+ g.fillStyle='#b9d3e6';g.beginPath();g.arc(w/2,640,70,0,7);g.fill();g.strokeStyle=GOLD;g.lineWidth=8;g.stroke();
+ // balcone
+ g.fillStyle=SHADE;g.fillRect(0,740,w,50);g.fillStyle=GOLD;g.fillRect(0,785,w,8);for(let k=0;k<12;k++){g.fillStyle=WOOD;g.fillRect(14+k*(w-28)/12,742,8,40)}
+ // negozio ad arco
+ g.fillStyle=WOOD;g.fillRect(40,800,w-80,70);g.fillStyle=GOLD;g.font='bold 40px Georgia';g.textAlign='center';g.fillText(SIGNS[(i*3)%SIGNS.length],w/2,850);
+ arch(g,60,880,w-120,h-880,WOOD);arch(g,76,896,w-152,h-896,WARM);
+ const gr=g.createLinearGradient(0,900,0,h);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(120,70,20,.35)');g.fillStyle=gr;g.fillRect(76,960,w-152,h-960);
+ g.fillStyle=WOOD;g.fillRect(w/2-3,960,6,h-960);for(let k=0;k<4;k++){g.fillStyle=['#a33','#3a6','#36a','#c82'][k];g.fillRect(100+k*80,1300,52,100)}
+ },1,1)}
+const endTex=tex(1024,1536,(g,w,h)=>{g.fillStyle=STONE;g.fillRect(0,0,w,h);g.fillStyle=SHADE;g.fillRect(0,0,w,120);g.fillStyle=GOLD;g.fillRect(0,110,w,10);
+ arch(g,90,160,w-180,h-160,GOLD);arch(g,120,190,w-240,h-190,'#fff7dc');const gr=g.createLinearGradient(0,190,0,h);gr.addColorStop(0,'#bfe0ff');gr.addColorStop(1,'#fff2c9');g.fillStyle=gr;arch(g,150,220,w-300,h-220,gr);
+ g.fillStyle=GOLD;g.font='bold 54px Georgia';g.textAlign='center';g.fillText('GALLERIA VITTORIO EMANUELE II',w/2,90);
+ g.fillStyle=SHADE;g.fillRect(0,h-120,w,120)},1,1);
+const floorTex=tex(512,512,(g,w,h)=>{const n=8,c=w/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=(x+y)%2?'#efe8da':'#b88e86';g.fillRect(x*c,y*c,c,c)}
+ g.strokeStyle='#8a6a4a';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#d9c27a';g.beginPath();g.arc(w/2,h/2,120,0,7);g.fill();g.fillStyle='#5a4a8a';g.beginPath();for(let k=0;k<16;k++){const r=k%2?60:116,an=k*Math.PI/8;g.lineTo(w/2+Math.cos(an)*r,h/2+Math.sin(an)*r)}g.closePath();g.fill()},6,1);
+const ceilTex=tex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#cfe9ff');gr.addColorStop(1,'#eef7ff');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#2c3138';g.lineWidth=7;for(let k=0;k<=4;k++){g.beginPath();g.moveTo(0,k*h/4);g.lineTo(w,k*h/4);g.stroke();g.beginPath();g.moveTo(k*w/4,0);g.lineTo(k*w/4,h);g.stroke()}
+ g.lineWidth=2;for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,k*h/16);g.lineTo(w,k*h/16);g.stroke()}},6,1);
+const bays=[0,1,2,3].map(bayTex);
+const wallA=bays[0];wallA.repeat.set(6,1);const wallB=bays[1];wallB.repeat.set(6,1);
 const mk=t=>new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide});
-const mats=[mk(wallX),mk(wallX),mk(ceilTex),mk(floorTex),mk(wallZ),mk(wallZ)];   // +x,-x,+y(soffitto),-y(pavimento),+z,-z
+const mats=[mk(endTex),mk(endTex),mk(ceilTex),mk(floorTex),mk(wallA),mk(wallB)];   // +x,-x,+y(vetrata),-y(mosaico),+z,-z
 const arena=new THREE.Mesh(new THREE.BoxGeometry(H.x*2,H.y*2,H.z*2),mats);scene.add(arena);
-scene.fog=new THREE.Fog(0xcfd8e0,60,200);scene.background=new THREE.Color(0xcfd8e0);
-// arredi decorativi sul pavimento e sul soffitto: fioriere, panchine, insegne luminose (non bloccano)
-{const pm=new THREE.MeshBasicMaterial({color:0x2f8f4a}),bm=new THREE.MeshBasicMaterial({color:0x7a5230}),lm=new THREE.MeshBasicMaterial({color:0xffd24a});
- for(let i=0;i<40;i++){const ax=1,sg=i%2?-1:1;const p=new THREE.Vector3((Math.random()*2-1)*(H.x-4),sg*(H.y-.1),(Math.random()*2-1)*(H.z-4));
-  const kind=i%3;const g=kind===0?new THREE.CylinderGeometry(.9,.7,1.1,10):kind===1?new THREE.BoxGeometry(3,.5,.8):new THREE.BoxGeometry(2.5,.3,2.5);
-  const m=new THREE.Mesh(g,kind===0?pm:kind===1?bm:lm);m.position.copy(p).add(new THREE.Vector3(0,-sg*(kind===1?.35:.55),0));scene.add(m)}}
+scene.fog=new THREE.Fog(0xf2e6cf,50,190);scene.background=new THREE.Color(0xf2e6cf);
+// lampioni dorati lungo le pareti lunghe e al soffitto (decorativi)
+{const gm=new THREE.MeshBasicMaterial({color:0xffe08a}),dm=new THREE.MeshBasicMaterial({color:0x4a3a22});
+ for(let i=0;i<24;i++){const sg=i%2?-1:1,xx=-H.x+6+Math.floor(i/2)*9.5;const m=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),gm);m.position.set(xx,-H.y+5.5,sg*(H.z-.6));scene.add(m);const p=new THREE.Mesh(new THREE.BoxGeometry(.18,5.5,.18),dm);p.position.set(xx,-H.y+2.75,sg*(H.z-.6));scene.add(p)}}
 // ---------- corpo generico (giocatore e bot) ----------
 const Y=new THREE.Vector3(0,1,0);
 const tv=new THREE.Vector3(),tv2=new THREE.Vector3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
@@ -127,13 +144,13 @@ const ray=new THREE.Raycaster();
 function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.opacity=1;clearTimeout(msg.t);msg.t=setTimeout(()=>e.style.opacity=0,1500)}
 function camPose(){cam.position.copy(P.p).addScaledVector(P.u,1.65);tq.setFromAxisAngle(new THREE.Vector3(1,0,0),P.pitch);cam.quaternion.copy(P.qd).multiply(tq)}
 let shootCd=0;
-function shoot(){if(P.dead||shootCd>0)return;shootCd=.18;camPose();const o=cam.position.clone(),d=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
+function shoot(){if(P.dead>0||shootCd>0)return;shootCd=.18;camPose();const o=cam.position.clone(),d=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
  let best=1e9,hit=null;
- for(const b of (netOn?[...bots,remoteBot]:bots)){if(b.dead)continue;const c=b.p.clone().addScaledVector(b.u,1.0);const oc=c.clone().sub(o),t=oc.dot(d);if(t<0)continue;const dist=oc.addScaledVector(d,-t).length();if(dist<1.0&&t<best){best=t;hit=b}}
+ for(const b of (netOn?[...bots,remoteBot]:bots)){if(b.dead>0)continue;const c=b.p.clone().addScaledVector(b.u,1.0);const oc=c.clone().sub(o),t=oc.dot(d);if(t<0)continue;const dist=oc.addScaledVector(d,-t).length();if(dist<1.0&&t<best){best=t;hit=b}}
  const end=o.clone().addScaledVector(d,hit?best:120);const muzzle=o.clone().addScaledVector(d,.8).addScaledVector(new THREE.Vector3(.25,-.25,0).applyQuaternion(cam.quaternion),1);
  tracer(muzzle,end,0x00ffee);
  if(hit){const xh=document.getElementById('xh');xh.classList.add('hit');setTimeout(()=>xh.classList.remove('hit'),90);if(hit===remoteBot){if(dc&&dc.readyState==='open')dc.send('{"t":"h","n":34}')}else{hit.hp-=34;if(hit.hp<=0){hit.dead=2;hit.g.visible=false;P.kills++;msg('ELIMINATO '+hit.name);hit.deaths++}}}}
-function hurt(n,by){if(P.dead)return;P.hp-=n;P.last=0;const d=document.getElementById('dmg');d.style.opacity=1;setTimeout(()=>d.style.opacity=0,120);
+function hurt(n,by){if(P.dead>0)return;P.hp-=n;P.last=0;const d=document.getElementById('dmg');d.style.opacity=1;setTimeout(()=>d.style.opacity=0,120);
  if(P.hp<=0){P.dead=2.2;P.deaths++;by.kills++;if(by===netFoe&&dc&&dc.readyState==='open')dc.send('{"t":"k"}');msg('SEI STATO ELIMINATO DA '+by.name)}}
 
 let last=performance.now(),fr=0,over=false;
@@ -143,7 +160,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
  // look con tastiera di riserva
  const ky=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2*dt,kp=((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt;
  if(ky){tq.setFromAxisAngle(Y,ky);P.qy.multiply(tq)}P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+kp));
- if(P.dead>0){P.dead-=dt;if(P.dead<=0){spawnPos(P);P.hp=100;P.pitch=0;P.qd.copy(P.qy)}}
+ if(P.dead>0){P.dead-=dt;if(P.dead<=0){P.dead=0;spawnPos(P);P.hp=100;P.pitch=0;P.qd.copy(P.qy);P.last=0;shootCd=0;P.grounded=true}}
  else{
   fw.set(0,0,-1).applyQuaternion(P.qy);rt.set(1,0,0).applyQuaternion(P.qy);
   wish.set(0,0,0);if(keys.KeyW)wish.add(fw);if(keys.KeyS)wish.sub(fw);if(keys.KeyD)wish.add(rt);if(keys.KeyA)wish.sub(rt);if(wish.lengthSq())wish.normalize();
@@ -157,7 +174,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
  P.qd.slerp(P.qy,1-Math.exp(-7*dt));
  // bot
  for(const b of bots){
-  if(b.dead>0){b.dead-=dt;if(b.dead<=0){spawnPos(b);b.hp=100;b.g.visible=true}continue}
+  if(b.dead>0){b.dead-=dt;if(b.dead<=0){b.dead=0;spawnPos(b);b.hp=100;b.g.visible=true;b.tF=1+Math.random()}continue}
   b.tS-=dt;b.tJ-=dt;b.tF-=dt;
   const toP=P.p.clone().sub(b.p);const pl=toP.clone().addScaledVector(b.u,-toP.dot(b.u));const dist=toP.length();
   if(b.tS<=0){b.tS=.8+Math.random()*1.2;const r=Math.random();const side=new THREE.Vector3().crossVectors(pl.lengthSq()?pl.clone().normalize():new THREE.Vector3(1,0,0),b.u);
@@ -168,7 +185,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   // orienta verso il giocatore
   if(pl.lengthSq()>.01){const f=pl.clone().normalize(),r=new THREE.Vector3().crossVectors(f,b.u).normalize();tm.makeBasis(r,b.u,f.clone().negate());b.qy.setFromRotationMatrix(tm);}
   b.g.position.copy(b.p);b.g.quaternion.copy(b.qy);
-  if(b.tF<=0&&!P.dead&&dist<80){b.tF=.7+Math.random()*.7;const eye=b.p.clone().addScaledVector(b.u,1.6),tgt=P.p.clone().addScaledVector(P.u,1.2).add(new THREE.Vector3((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5));
+  if(b.tF<=0&&!(P.dead>0)&&dist<80){b.tF=.7+Math.random()*.7;const eye=b.p.clone().addScaledVector(b.u,1.6),tgt=P.p.clone().addScaledVector(P.u,1.2).add(new THREE.Vector3((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5));
    tracer(eye,tgt,0xff2299);if(Math.random()<.4)hurt(9,b)}}
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
  if(netOn&&dc.readyState==='open'&&(fr&1)===0)dc.send(JSON.stringify({t:'s',p:P.p.toArray(),u:P.u.toArray(),q:P.qy.toArray(),d:P.dead>0}));
