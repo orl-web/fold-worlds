@@ -8,10 +8,10 @@ const adj = G.nodes.map(() => []);
 G.edges.forEach((e, i) => { const L = len(e[4]); adj[e[0]].push([e[1], i, 0, L]); adj[e[1]].push([e[0], i, 1, L]); });
 let best = null, bestScore = 0, seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 function area(poly) { let a = 0; for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a) / 2; }
-for (let trial = 0; trial < 6000; trial++) {
+for (let trial = 0; trial < 25000; trial++) {
   const start = Math.floor(rnd() * G.nodes.length); if (adj[start].length < 3) continue;
   const path = [start], used = new Set(), edgesU = []; let L = 0, cur = start, ok = false;
-  for (let step = 0; step < 60; step++) {
+  for (let step = 0; step < 220; step++) {
     const opts = adj[cur].filter(([n, e]) => !used.has(e) && (n === start ? L > LMIN * .6 : !path.includes(n)));
     if (!opts.length) break;
     // preferisci svoltare sempre dalla stessa parte (anello compatto)
