@@ -21,7 +21,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #menu p{max-width:660px;color:#bbd;margin:6px 20px;line-height:1.5}
 #go{font:inherit;font-size:22px;padding:12px 40px;background:#f0a;color:#fff;border:0;border-radius:6px;cursor:pointer;letter-spacing:4px;box-shadow:0 0 22px #f0a;margin:14px}
 a{color:#7ff}
-</style></head><body>
+#tc{position:fixed;inset:0;display:none;touch-action:none;z-index:3}body.touch.on #tc{display:block}body.touch #mm{transform:scale(.6);transform-origin:top right}body.touch #spd{right:auto;left:50%;transform:translateX(-50%)}#tc div{position:absolute;bottom:26px;width:84px;height:84px;border-radius:50%;border:2px solid #fff9;background:#0c121c80;color:#fff;font:700 13px Consolas,monospace;display:flex;align-items:center;justify-content:center;user-select:none}#tc div.a{background:#ffb13dc0;color:#000}
+</style></head><body><div id="tc"><div data-k="l" style="left:24px;font-size:26px">◀</div><div data-k="r" style="left:122px;font-size:26px">▶</div><div data-k="g" style="right:24px;bottom:60px">GAS</div><div data-k="b" style="right:122px">FRENO</div><div data-k="R" style="right:24px;top:180px;bottom:auto;width:58px;height:58px;font-size:10px">RIPARTI</div></div>
 <canvas id="c"></canvas>
 <div id="hud">
  <div id="info"></div><canvas id="mm" width="460" height="460"></canvas>
@@ -190,12 +191,21 @@ function drawMM(){mc.clearRect(0,0,460,460);const {a,b,c,d,sc}=bb;const X=v=>20+
  nodes.forEach((n,i)=>{if(!mobile[i])return;const st=jState(i).st;mc.fillStyle=st==='g'?'#2f6':st==='y'?'#fc0':'#f33';mc.beginPath();mc.arc(X(n[0]),Y(n[1]),4,0,7);mc.fill()});
  if(tgtNode>=0){mc.fillStyle='#ffee33';mc.beginPath();mc.arc(X(nodes[tgtNode][0]),Y(nodes[tgtNode][1]),9,0,7);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=2;mc.stroke()}
  const p=route.pos[i0];mc.fillStyle='#fff';mc.beginPath();mc.arc(X(p[0]),Y(p[1]),7,0,7);mc.fill()}
+// touch e controller (levetta sterzo, RT gas, LT freno, Start riparte)
+const tk={},gp={th:0,br:0,st:0};let pb=[];
+{const el=document.getElementById('tc'),on=new Map(),upd=()=>{for(const d of el.children){const v=[...on.values()].includes(d.dataset.k);tk[d.dataset.k]=v;d.classList.toggle('a',v)}};
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch')},true);
+ const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.dataset?.k;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();const k=at(e);if(k==='R'&&started)reset();on.set(e.pointerId,k);upd()});
+ el.addEventListener('pointermove',e=>{if(on.has(e.pointerId)){on.set(e.pointerId,at(e));upd()}});for(const t of ['pointerup','pointercancel'])addEventListener(t,e=>{if(on.delete(e.pointerId))upd()})}
+function pad(){const g=[...(navigator.getGamepads?.()||[])].find(p=>p&&p.connected&&p.mapping==='standard');gp.th=gp.br=gp.st=0;if(!g){pb=[];return}
+ const b=g.buttons.map(q=>q.pressed),hit=i=>b[i]&&!pb[i],a=g.axes[0];if(!started){if((hit(0)||hit(9))&&!document.getElementById('go').disabled)document.getElementById('go').click()}else{gp.th=Math.max(g.buttons[7].value,b[0]?1:0);gp.br=Math.max(g.buttons[6].value,b[1]?1:0);gp.st=(Math.abs(a)<.14?0:a)+(b[15]?1:0)-(b[14]?1:0);if(hit(9))reset()}pb=b}
 let last=performance.now(),fr=0,aud,osc,gain;
 function audio(){if(aud)return;try{aud=new(window.AudioContext||window.webkitAudioContext)();osc=aud.createOscillator();osc.type='sawtooth';gain=aud.createGain();gain.gain.value=.03;osc.connect(gain).connect(aud.destination);osc.start()}catch(e){}}
 const wp=new THREE.Vector3(),wq=new THREE.Quaternion(),wm=new THREE.Matrix4(),one=new THREE.Vector3(1,1,1);
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(!started)return;
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;pad();if(!started)return;
  T+=dt;if(!over){timeLeft-=dt;if(timeLeft<=0){over=true;msg('TEMPO SCADUTO · '+score+' bersagli')}}
- const th=(keys.KeyW||keys.ArrowUp)?1:0,br=(keys.KeyS||keys.ArrowDown)?1:0,st=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0);
+ const th=Math.max((keys.KeyW||keys.ArrowUp||tk.g)?1:0,gp.th),br=Math.max((keys.KeyS||keys.ArrowDown||tk.b)?1:0,gp.br),st=Math.max(-1,Math.min(1,((keys.KeyD||keys.ArrowRight||tk.r)?1:0)-((keys.KeyA||keys.ArrowLeft||tk.l)?1:0)+gp.st));
  const maxS=over?0:52;speed+=(th*(26*(1-speed/maxS)+5)-br*55-speed*.015-(Math.abs(x)>W/2-1?20:0))*dt;speed=Math.max(0,Math.min(maxS||0,speed));
  vx+=(st*30*Math.min(1,.35+speed/30)-vx*3.4)*dt;x+=vx*dt;const lim=W/2-1.1;if(Math.abs(x)>lim){x=Math.sign(x)*lim;if(Math.abs(vx)>3){shake=.5;speed*=.985}vx*=-.25}
  const oj=Math.floor(s);s+=speed*dt/D;const nj=Math.floor(s);
@@ -223,7 +233,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   document.getElementById('info').innerHTML=`Tempo ${Math.max(0,timeLeft).toFixed(0)}s · Bersagli ${score}<br>Bersaglio (giallo) a ${Math.round(dt2)} m in linea d'aria<br>Prossimo bivio: ${adj[sg.node].length>=3?Math.round(dist)+' m · corsia '+((pref.get(pkey(sg))||'S')==='L'?'SINISTRA':(pref.get(pkey(sg))||'S')==='R'?'DESTRA':'DRITTO'):'—'}`;drawMM()}
 }
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR'&&started)reset();if(e.code==='KeyM'&&gain)gain.gain.value=gain.gain.value?0:.03;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
-document.getElementById('go').onclick=()=>{document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';started=true;audio()};
+document.getElementById('go').onclick=()=>{document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';started=true;document.body.classList.add('on');audio()};
 fetch('data/milano.json').then(r=>r.json()).then(d=>{initGraph(d);bounds();reset();const b=document.getElementById('go');b.disabled=false;b.textContent='VIA';requestAnimationFrame(frame)}).catch(err=>{document.getElementById('go').textContent='Errore dati: '+err});
 window.__c={get s(){return s},get x(){return x},get speed(){return speed},set speed(v){speed=v},keys,get route(){return route},get mobile(){return mobile},jState,get score(){return score},get tgt(){return tgtNode},pref,T:()=>T};
 </script></body></html>
